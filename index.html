@@ -21,22 +21,24 @@ input[type=range]{padding:0;accent-color:var(--teal)}input[type=checkbox]{width:
 .notice{padding:11px 12px;border-radius:10px;background:#fff7e8;color:#74521b;font-size:12px;margin-top:12px}.good{color:var(--teal)}.bad{color:var(--red)}.compare{width:100%;border-collapse:collapse;font-size:12px}.compare th,.compare td{padding:8px 6px;border-bottom:1px solid #edf1f3;text-align:right}.compare th:first-child,.compare td:first-child{text-align:left}
 .bar{height:12px;border-radius:8px;background:#e8edf0;overflow:hidden;display:flex;margin:10px 0}.bar span{height:100%}.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .footer{font-size:11px;color:var(--muted);margin-top:14px}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 16px}.cardhead h2{margin:0}.btn-sm{padding:7px 12px;font-size:12px;border-radius:8px;white-space:nowrap}
+.modal-backdrop{position:fixed;inset:0;background:rgba(23,43,54,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.modal-backdrop.open{display:flex}.modal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:480px;max-height:90vh;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.18)}.modal-msg{font-size:12px;margin-top:10px;min-height:18px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.wrap{padding:16px 11px 32px}.card{padding:16px}.header h1{font-size:19px}}
 </style>
 </head>
 <body>
 <div class="wrap">
- <header class="header"><div class="logo">₫</div><div><h1>LETA | Pricing Manager</h1><div class="sub">Công cụ quản trị chi phí và giá bán · 35 SKU · Chạy trực tiếp trên trình duyệt</div></div></header>
+ <header class="header"><div class="logo">₫</div><div><h1>LETA | Pricing Manager</h1><div class="sub">Công cụ quản trị chi phí và giá bán · <span id="skucount">35</span> SKU · <span id="dbstatus">Đang đồng bộ Supabase...</span></div></div></header>
  <div class="layout">
   <main>
    <section class="card">
-    <h2>01 · Thông tin sản phẩm</h2>
+    <div class="cardhead"><h2>01 · Thông tin sản phẩm</h2><button id="openAddModal" class="btn-sm" type="button">+ Thêm sản phẩm</button></div>
     <div class="field"><label for="sku">Chọn mã sản phẩm</label><select id="sku"></select></div>
     <div class="grid2">
      <div class="field"><label>Giá nhập NET / sản phẩm (đ)</label><input id="net" type="number" min="0" step="1000"><small id="netfmt"></small></div>
-     <div class="field"><label>Số lượng bán</label><input id="qty" type="number" min="1" step="1" value="1"></div>
+     <div class="field"><label>Số lượng bán</label><input id="qty" type="number" min="1" step="1" value="1"><small id="unitfmt">Đơn vị tính: Cái</small></div>
     </div>
-    <div class="field"><label>Thuế VAT đầu ra (kịch bản)</label><div class="pills" id="vatpills"><button class="pill active" data-vat="8" type="button">8%</button><button class="pill" data-vat="10" type="button">10%</button></div></div>
+    <div class="field"><label>Thuế VAT đầu ra (kịch bản)</label><div class="pills" id="vatpills"><button class="pill" data-vat="0" type="button">Không chịu thuế</button><button class="pill" data-vat="5" type="button">5%</button><button class="pill active" data-vat="8" type="button">8%</button><button class="pill" data-vat="10" type="button">10%</button></div></div>
     <div class="field"><label class="check"><input id="deduct" type="checkbox"> Được khấu trừ VAT đầu vào</label><small>Nếu chưa chắc điều kiện khấu trừ, bỏ chọn để tính thận trọng. Xác nhận thuế suất thực tế trước khi xuất báo giá.</small></div>
    </section>
    <section class="card">
@@ -95,50 +97,98 @@ input[type=range]{padding:0;accent-color:var(--teal)}input[type=checkbox]{width:
    </section>
   </aside>
  </div>
- <p class="footer">LETA Pricing Manager · Dữ liệu NET được nhập theo danh sách sản phẩm đã cung cấp. Mọi phép tính chạy ngay trên thiết bị; không cần tài khoản hoặc kết nối máy chủ.</p>
+ <p class="footer">LETA Pricing Manager · Dữ liệu sản phẩm đồng bộ trực tiếp từ bảng <code>leta_product</code> trên Supabase (có bản dự phòng offline).</p>
+</div>
+<div class="modal-backdrop" id="addModal" aria-hidden="true">
+ <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <div class="cardhead"><h2 id="addModalTitle">Thêm sản phẩm mới</h2><button id="closeAddModal" class="secondary btn-sm" type="button">Đóng</button></div>
+  <form id="addProductForm">
+   <div class="grid2">
+    <div class="field"><label for="new_sku">Mã sản phẩm *</label><input id="new_sku" type="text" required placeholder="VD: APL-LED-100W"></div>
+    <div class="field"><label for="new_unit">Đơn vị tính *</label><input id="new_unit" type="text" required value="Cái" placeholder="Cái, Bộ, Sợi..."></div>
+   </div>
+   <div class="field"><label for="new_name">Tên sản phẩm *</label><input id="new_name" type="text" required placeholder="VD: Đèn LED pha 100W"></div>
+   <div class="grid2">
+    <div class="field"><label for="new_net">Giá nhập NET (đ)</label><input id="new_net" type="number" min="0" step="1000" value="0"></div>
+    <div class="field"><label for="new_ship">Vận chuyển / đơn (đ)</label><input id="new_ship" type="number" min="0" step="1000" value="0"></div>
+    <div class="field"><label for="new_pack">Đóng gói / SP (đ)</label><input id="new_pack" type="number" min="0" step="1000" value="0"></div>
+    <div class="field"><label for="new_install">Lắp đặt tham chiếu (đ)</label><input id="new_install" type="number" min="0" step="1000" value="0"></div>
+   </div>
+   <div id="addModalMsg" class="modal-msg"></div>
+   <div class="actions"><button id="saveProductBtn" type="submit">Lưu vào Supabase</button><button id="cancelAddModal" class="secondary" type="button">Hủy</button></div>
+  </form>
+ </div>
 </div>
 <script>
-const products = [
-["APL-UFO-150W","Đèn LED pha xưởng UFO 150W",1491000,60000,15000,150000],
-["APL-SL-150W","Đèn đường 150W",1428000,60000,15000,150000],
-["APL-BT8-40W","Đèn LED bán nguyệt 40W",183960,15000,5000,50000],
-["APL-BK-50W","Đèn LED pha 50W",399420,30000,10000,80000],
-["APL-BSA-50W","Đèn LED bulb trụ nhôm 50W",160860,15000,5000,50000],
-["APL-DOB-R9W","LED âm trần tròn 90W DOB",50400,15000,5000,50000],
-["APL-FLR-50W","Đèn LED pha sạc 50W",596400,30000,10000,80000],
-["APL-FLR-100W","Đèn LED pha sạc 100W",861000,30000,10000,80000],
-["APL-FLRS-50W","Đèn LED pha sạc Solar 50W",720000,30000,10000,80000],
-["APL-FLRS-100W","Đèn LED pha sạc Solar 100W",1008000,30000,10000,80000],
-["APL-SV-903","Đèn cắm đất hình nón",693000,30000,10000,80000],
-["APL-SV-304","Đèn cắm đất chiếu sáng lối đi",579600,30000,10000,80000],
-["APL-VT-659","Đèn vách trang trí E27",462000,30000,10000,80000],
-["APL-VT-318","Đèn vách trang trí E27",462000,30000,10000,80000],
-["LK-CT03","Lavabo chân treo trắng",861840,100000,30000,200000],
-["LK-227","Lavabo chân treo",1551480,100000,30000,200000],
-["LK-004","Lavabo treo tường trắng",514500,100000,30000,200000],
-["LK-L51-60","Tủ lavabo gương LED cảm biến",2104200,180000,50000,350000],
-["LK-C504-2N","Bồn cầu 2 khối trắng",1386000,150000,40000,300000],
-["LK-F208","Vòi lavabo lạnh nút nhấn",331800,15000,5000,50000],
-["LK-FZ19","Vòi lavabo lạnh",88200,15000,5000,50000],
-["LK-HS-113","Sen cây nóng lạnh bát vuông",1596000,40000,15000,150000],
-["LK-HS-102","Sen cây nóng lạnh bát tròn",1575000,40000,15000,150000],
-["LK-502","Bộ củ sen nóng lạnh",860160,40000,15000,150000],
-["LK-503","Bộ củ sen nóng lạnh",1197420,40000,15000,150000],
-["S709","Củ sen lạnh",159600,15000,5000,50000],
-["LK-TH-TS11","Tay sen tròn điều chỉnh",110460,15000,5000,50000],
-["LK-6780BO","Tay sen tròn tăng áp hạt",95760,15000,5000,50000],
-["LK-TS14","Tay sen tròn tăng áp hạt lọc",102900,15000,5000,50000],
-["LK-VX020","Vòi xịt vệ sinh nhựa trắng",129360,15000,5000,50000],
-["LK-TH2501","Vòi chén lạnh inox mờ",189000,15000,5000,50000],
-["LK-2202","Vòi chén lạnh inox bóng",220080,15000,5000,50000],
-["LK-CN60-304","Dây cấp nước inox 60cm",39900,10000,3000,30000],
-["LK-CN40-304","Dây cấp nước inox 40cm",22680,10000,3000,30000],
-["LK-TC909","Van T cầu",57120,10000,3000,30000]
+const SUPABASE_URL = "https://jomawaxkzjucszvsfivr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_njreSep1S2RCj7TTSX11Cg_Qfm3edcT";
+const fallbackProducts = [
+["APL-UFO-150W","Đèn LED pha xưởng UFO 150W",1491000,60000,15000,150000,"Cái"],
+["APL-SL-150W","Đèn đường 150W",1428000,60000,15000,150000,"Cái"],
+["APL-BT8-40W","Đèn LED bán nguyệt 40W",183960,15000,5000,50000,"Cái"],
+["APL-BK-50W","Đèn LED pha 50W",399420,30000,10000,80000,"Cái"],
+["APL-BSA-50W","Đèn LED bulb trụ nhôm 50W",160860,15000,5000,50000,"Cái"],
+["APL-DOB-R9W","LED âm trần tròn 90W DOB",50400,15000,5000,50000,"Cái"],
+["APL-FLR-50W","Đèn LED pha sạc 50W",596400,30000,10000,80000,"Cái"],
+["APL-FLR-100W","Đèn LED pha sạc 100W",861000,30000,10000,80000,"Cái"],
+["APL-FLRS-50W","Đèn LED pha sạc Solar 50W",720000,30000,10000,80000,"Cái"],
+["APL-FLRS-100W","Đèn LED pha sạc Solar 100W",1008000,30000,10000,80000,"Cái"],
+["APL-SV-903","Đèn cắm đất hình nón",693000,30000,10000,80000,"Cái"],
+["APL-SV-304","Đèn cắm đất chiếu sáng lối đi",579600,30000,10000,80000,"Cái"],
+["APL-VT-659","Đèn vách trang trí E27",462000,30000,10000,80000,"Cái"],
+["APL-VT-318","Đèn vách trang trí E27",462000,30000,10000,80000,"Cái"],
+["LK-CT03","Lavabo chân treo trắng",861840,100000,30000,200000,"Bộ"],
+["LK-227","Lavabo chân treo",1551480,100000,30000,200000,"Bộ"],
+["LK-004","Lavabo treo tường trắng",514500,100000,30000,200000,"Cái"],
+["LK-L51-60","Tủ lavabo gương LED cảm biến",2104200,180000,50000,350000,"Bộ"],
+["LK-C504-2N","Bồn cầu 2 khối trắng",1386000,150000,40000,300000,"Bộ"],
+["LK-F208","Vòi lavabo lạnh nút nhấn",331800,15000,5000,50000,"Cái"],
+["LK-FZ19","Vòi lavabo lạnh",88200,15000,5000,50000,"Cái"],
+["LK-HS-113","Sen cây nóng lạnh bát vuông",1596000,40000,15000,150000,"Bộ"],
+["LK-HS-102","Sen cây nóng lạnh bát tròn",1575000,40000,15000,150000,"Bộ"],
+["LK-502","Bộ củ sen nóng lạnh",860160,40000,15000,150000,"Bộ"],
+["LK-503","Bộ củ sen nóng lạnh",1197420,40000,15000,150000,"Bộ"],
+["S709","Củ sen lạnh",159600,15000,5000,50000,"Cái"],
+["LK-TH-TS11","Tay sen tròn điều chỉnh",110460,15000,5000,50000,"Cái"],
+["LK-6780BO","Tay sen tròn tăng áp hạt",95760,15000,5000,50000,"Cái"],
+["LK-TS14","Tay sen tròn tăng áp hạt lọc",102900,15000,5000,50000,"Cái"],
+["LK-VX020","Vòi xịt vệ sinh nhựa trắng",129360,15000,5000,50000,"Bộ"],
+["LK-TH2501","Vòi chén lạnh inox mờ",189000,15000,5000,50000,"Cái"],
+["LK-2202","Vòi chén lạnh inox bóng",220080,15000,5000,50000,"Cái"],
+["LK-CN60-304","Dây cấp nước inox 60cm",39900,10000,3000,30000,"Sợi"],
+["LK-CN40-304","Dây cấp nước inox 40cm",22680,10000,3000,30000,"Sợi"],
+["LK-TC909","Van T cầu",57120,10000,3000,30000,"Cái"]
 ];
+let products = fallbackProducts.slice();
 const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString("vi-VN")+" đ", num=id=>Math.max(0,Number($(id).value)||0);
 let vat=8, current=products[0];
-products.forEach(p=>{let o=document.createElement("option");o.value=p[0];o.textContent=p[0]+" · "+p[1];$("sku").appendChild(o)});
-function setProduct(){current=products.find(p=>p[0]===$("sku").value)||products[0];$("net").value=current[2];$("ship").value=current[3];$("pack").value=current[4];$("install").value=0;$("netfmt").textContent=fmt(current[2]);calc()}
+function renderSkuOptions(selectedCode){
+ const sel=$("sku");
+ sel.innerHTML="";
+ products.forEach(p=>{let o=document.createElement("option");o.value=p[0];o.textContent=`${p[0]} · ${p[1]} (${p[6]||"Cái"})`;sel.appendChild(o)});
+ if(selectedCode && products.some(p=>p[0]===selectedCode)) sel.value=selectedCode;
+ $("skucount").textContent=products.length;
+}
+function setProduct(){current=products.find(p=>p[0]===$("sku").value)||products[0];$("net").value=current[2];$("ship").value=current[3];$("pack").value=current[4];$("install").value=0;$("netfmt").textContent=fmt(current[2]);$("unitfmt").textContent="Đơn vị tính: "+(current[6]||"Cái");calc()}
+async function loadProductsFromSupabase(){
+ try{
+  const url=`${SUPABASE_URL}/rest/v1/leta_product?select=ma_san_pham,ten_san_pham,don_vi_tinh,gia_nhap_net,phi_van_chuyen,phi_dong_goi,phi_lap_dat&is_active=eq.true&order=thu_tu.asc,id.asc`;
+  const res=await fetch(url,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Accept:"application/json"}});
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  const rows=await res.json();
+  if(Array.isArray(rows) && rows.length>0){
+   const prev=$("sku").value;
+   products=rows.map(r=>[r.ma_san_pham,r.ten_san_pham,Number(r.gia_nhap_net)||0,Number(r.phi_van_chuyen)||0,Number(r.phi_dong_goi)||0,Number(r.phi_lap_dat)||0,r.don_vi_tinh||"Cái"]);
+   renderSkuOptions(prev);
+   setProduct();
+   $("dbstatus").textContent="Đã đồng bộ Supabase (leta_product)";
+  } else {
+   $("dbstatus").textContent="Supabase chưa có sản phẩm · dùng dữ liệu dự phòng";
+  }
+ }catch(err){
+  $("dbstatus").textContent="Chế độ dự phòng (offline)";
+ }
+}
 function roundUp(n){return Math.ceil(n/1000)*1000}
 function calculatePrice(cost,margin,fee,risk,vatRate){let denom=1-fee-risk-margin/100;if(denom<=0)return Infinity;return roundUp(cost/denom*(1+vatRate))}
 function calc(){
@@ -152,6 +202,7 @@ function calc(){
  const profit=revenue*(1-fee-risk)-cost,actual=revenue?profit/revenue*100:0;
  const breakeven=calculatePrice(cost,0,fee,risk,outVat),dealer=calculatePrice(cost,10,fee,risk,outVat);
  $("suggested").textContent=Number.isFinite(price)?fmt(price):"Không hợp lệ";
+ $("taxnote").textContent=vat===0?"Không chịu thuế VAT đầu ra · làm tròn lên 1.000đ":`Giá gồm VAT đầu ra ${vat}% · làm tròn lên 1.000đ`;
  $("breakeven").textContent=fmt(breakeven);$("dealer").textContent=fmt(dealer);
  $("profit").textContent=fmt(profit);$("actualmargin").textContent=actual.toFixed(2)+"%";
  $("totalrevenue").textContent=fmt(price*qty);$("totalprofit").textContent=fmt(profit*qty);
@@ -164,8 +215,10 @@ function calc(){
  $("bar").innerHTML=vals.map((v,i)=>`<span style="width:${Math.max(0,v)/sum*100}%;background:${colors[i]}"></span>`).join("");
  $("comparison").innerHTML=[0,5,10,15,20,25,30,40].map(m=>{let p=calculatePrice(cost,m,fee,risk,outVat),l=p/(1+outVat)*(1-fee-risk)-cost;return `<tr><td>${m===0?"Hòa vốn":m+"%"}</td><td>${fmt(p)}</td><td>${fmt(l)}</td></tr>`}).join("");
  let market=num("market");$("marketresult").textContent=market?`Giá đề xuất ${price>market?"cao hơn":"thấp hơn"} giá đối thủ ${Math.abs((price/market-1)*100).toFixed(1)}%. Lợi nhuận nếu bán bằng giá đối thủ: ${fmt(market/(1+outVat)*(1-fee-risk)-cost)} / SP.`:"Nhập giá thị trường để so sánh với giá đề xuất.";
- $("copyquote").dataset.text=`BÁO GIÁ SẢN PHẨM LETA\nMã: ${current[0]} - ${current[1]}\nSố lượng: ${qty}\nĐơn giá gồm VAT ${vat}%: ${fmt(price)}\nTổng thanh toán: ${fmt(price*qty)}\n${install>0?"Có phân bổ chi phí lắp đặt.":"Chưa bao gồm lắp đặt."}\nĐiều kiện giao hàng theo thỏa thuận.`;
- $("copyinternal").dataset.text=`KẾT QUẢ QUẢN TRỊ NỘI BỘ\nSKU: ${current[0]}\nSố lượng: ${qty}\nNET: ${fmt(net)}\nTổng chi phí trước phí bán hàng: ${fmt(cost)}\nGiá đề xuất gồm VAT: ${fmt(price)}\nLợi nhuận/SP: ${fmt(profit)}\nLợi nhuận đơn hàng: ${fmt(profit*qty)}\nBiên lợi nhuận: ${actual.toFixed(2)}%`;
+ const unit=current[6]||"Cái";
+ const vatLine=vat===0?`Đơn giá (không chịu thuế VAT) / ${unit}: ${fmt(price)}`:`Đơn giá gồm VAT ${vat}% / ${unit}: ${fmt(price)}`;
+ $("copyquote").dataset.text=`BÁO GIÁ SẢN PHẨM LETA\nMã: ${current[0]} - ${current[1]}\nSố lượng: ${qty} ${unit}\n${vatLine}\nTổng thanh toán: ${fmt(price*qty)}\n${install>0?"Có phân bổ chi phí lắp đặt.":"Chưa bao gồm lắp đặt."}\nĐiều kiện giao hàng theo thỏa thuận.`;
+ $("copyinternal").dataset.text=`KẾT QUẢ QUẢN TRỊ NỘI BỘ\nSKU: ${current[0]}\nĐơn vị tính: ${unit}\nSố lượng: ${qty}\nNET: ${fmt(net)}\nTổng chi phí trước phí bán hàng: ${fmt(cost)}\nGiá đề xuất gồm VAT: ${fmt(price)}\nLợi nhuận/SP: ${fmt(profit)}\nLợi nhuận đơn hàng: ${fmt(profit*qty)}\nBiên lợi nhuận: ${actual.toFixed(2)}%`;
 }
 $("sku").addEventListener("change",setProduct);
 ["net","qty","ship","pack","install","other","market","deduct"].forEach(id=>$(id).addEventListener("input",calc));
@@ -174,6 +227,57 @@ document.querySelectorAll('input[name="channel"]').forEach(el=>el.addEventListen
 document.querySelectorAll("[data-vat]").forEach(b=>b.addEventListener("click",()=>{vat=Number(b.dataset.vat);document.querySelectorAll("[data-vat]").forEach(x=>x.classList.toggle("active",x===b));calc()}));
 async function copy(text){try{await navigator.clipboard.writeText(text);alert("Đã sao chép nội dung.");}catch(e){let t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();alert("Đã sao chép nội dung.");}}
 $("copyquote").addEventListener("click",()=>copy($("copyquote").dataset.text));$("copyinternal").addEventListener("click",()=>copy($("copyinternal").dataset.text));
+function openAddModal(){$("addModal").classList.add("open");$("addModal").setAttribute("aria-hidden","false");$("addModalMsg").textContent="";$("addModalMsg").className="modal-msg";$("new_sku").focus()}
+function closeAddModal(){$("addModal").classList.remove("open");$("addModal").setAttribute("aria-hidden","true")}
+$("openAddModal").addEventListener("click",openAddModal);
+$("closeAddModal").addEventListener("click",closeAddModal);
+$("cancelAddModal").addEventListener("click",closeAddModal);
+$("addModal").addEventListener("click",e=>{if(e.target===$("addModal"))closeAddModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("addModal").classList.contains("open"))closeAddModal()});
+$("addProductForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const ma=$("new_sku").value.trim(), ten=$("new_name").value.trim(), dvt=$("new_unit").value.trim()||"Cái";
+ if(!ma||!ten){$("addModalMsg").textContent="Vui lòng nhập đầy đủ Mã sản phẩm và Tên sản phẩm.";$("addModalMsg").className="modal-msg bad";return}
+ const payload={
+  ma_san_pham:ma,
+  ten_san_pham:ten,
+  don_vi_tinh:dvt,
+  gia_nhap_net:Math.max(0,Number($("new_net").value)||0),
+  phi_van_chuyen:Math.max(0,Number($("new_ship").value)||0),
+  phi_dong_goi:Math.max(0,Number($("new_pack").value)||0),
+  phi_lap_dat:Math.max(0,Number($("new_install").value)||0),
+  thu_tu:products.length+1,
+  is_active:true
+ };
+ $("saveProductBtn").disabled=true;
+ $("addModalMsg").textContent="Đang lưu vào bảng leta_product...";
+ $("addModalMsg").className="modal-msg";
+ try{
+  const res=await fetch(`${SUPABASE_URL}/rest/v1/leta_product`,{
+   method:"POST",
+   headers:{apikey:SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json",Prefer:"return=representation"},
+   body:JSON.stringify(payload)
+  });
+  if(res.status===409){throw new Error("Mã sản phẩm đã tồn tại trong bảng leta_product.")}
+  if(!res.ok){const txt=await res.text();throw new Error("Không thể lưu sản phẩm ("+res.status+"): "+txt)}
+  const inserted=await res.json();
+  const r=Array.isArray(inserted)&&inserted[0]?inserted[0]:payload;
+  products.push([r.ma_san_pham,r.ten_san_pham,Number(r.gia_nhap_net)||0,Number(r.phi_van_chuyen)||0,Number(r.phi_dong_goi)||0,Number(r.phi_lap_dat)||0,r.don_vi_tinh||"Cái"]);
+  renderSkuOptions(r.ma_san_pham);
+  setProduct();
+  $("dbstatus").textContent="Đã thêm sản phẩm mới vào Supabase (leta_product)";
+  $("addProductForm").reset();
+  $("new_unit").value="Cái";
+  closeAddModal();
+ }catch(err){
+  $("addModalMsg").textContent=err.message||"Có lỗi khi kết nối Supabase.";
+  $("addModalMsg").className="modal-msg bad";
+ }finally{
+  $("saveProductBtn").disabled=false;
+ }
+});
+renderSkuOptions();
 setProduct();
+loadProductsFromSupabase();
 </script>
 </body></html>
