@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LETA | Pricing Manager</title>
+<style>
+:root{--navy:#163d50;--teal:#16856b;--bg:#f3f6f8;--ink:#172b36;--muted:#667985;--line:#dce4e9;--gold:#d5a04b;--red:#b93838}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:24px 16px 48px}.header{display:flex;gap:14px;align-items:center;margin-bottom:20px}.logo{width:52px;height:52px;border-radius:14px;background:#f4be2a;color:var(--ink);display:grid;place-items:center;font-size:24px;font-weight:700}.header h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:18px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 3px 14px #163d5008}.card h2{font-size:17px;margin:0 0 16px}.card h3{font-size:14px;margin:18px 0 10px}.field{margin:0 0 13px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}.field small{color:var(--muted);display:block;margin-top:4px}
+input,select{width:100%;border:1px solid #cbd6dc;border-radius:9px;padding:10px 11px;font:inherit;color:var(--ink);background:#fff;min-width:0}
+input[type=range]{padding:0;accent-color:var(--teal)}input[type=checkbox]{width:auto;accent-color:var(--teal)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.radio-list{display:grid;gap:9px}.radio-list label,.check{display:flex;gap:9px;align-items:flex-start;font-size:13px;font-weight:500}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);padding:8px 11px;border-radius:9px;cursor:pointer;font-size:13px}.pill.active{background:#e8f3ef;border-color:var(--teal);color:#12674f;font-weight:700}
+.rangehead{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:14px 0 5px}.rangehead strong{color:var(--teal)}
+.hero{background:#f4be2a;color:var(--ink);border-radius:14px;padding:20px}.hero .eyebrow{color:#4a3a08;font-size:11px;letter-spacing:.08em;font-weight:700}.hero .big{font-size:30px;font-weight:800;margin:4px 0 2px}.hero small{color:#4a3a08}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.metric{border:1px solid var(--line);border-radius:12px;padding:13px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:18px;margin-top:4px;overflow-wrap:anywhere}
+.table{width:100%;border-collapse:collapse;font-size:13px}.table td{padding:9px 2px;border-bottom:1px solid #edf1f3}.table td:last-child{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}.table tr.total td{font-weight:800;border-top:1px solid var(--line)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--teal);color:white}button.secondary{background:#eaf0f3;color:var(--navy)}button:hover{filter:brightness(.97)}
+.notice{padding:11px 12px;border-radius:10px;background:#fff7e8;color:#74521b;font-size:12px;margin-top:12px}.good{color:var(--teal)}.bad{color:var(--red)}.compare{width:100%;border-collapse:collapse;font-size:12px}.compare th,.compare td{padding:8px 6px;border-bottom:1px solid #edf1f3;text-align:right}.compare th:first-child,.compare td:first-child{text-align:left}
+.bar{height:12px;border-radius:8px;background:#e8edf0;overflow:hidden;display:flex;margin:10px 0}.bar span{height:100%}.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.footer{font-size:11px;color:var(--muted);margin-top:14px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.wrap{padding:16px 11px 32px}.card{padding:16px}.header h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="header"><div class="logo">₫</div><div><h1>LETA | Pricing Manager</h1><div class="sub">Công cụ quản trị chi phí và giá bán · 35 SKU · Chạy trực tiếp trên trình duyệt</div></div></header>
+ <div class="layout">
+  <main>
+   <section class="card">
+    <h2>01 · Thông tin sản phẩm</h2>
+    <div class="field"><label for="sku">Chọn mã sản phẩm</label><select id="sku"></select></div>
+    <div class="grid2">
+     <div class="field"><label>Giá nhập NET / sản phẩm (đ)</label><input id="net" type="number" min="0" step="1000"><small id="netfmt"></small></div>
+     <div class="field"><label>Số lượng bán</label><input id="qty" type="number" min="1" step="1" value="1"></div>
+    </div>
+    <div class="field"><label>Thuế VAT đầu ra (kịch bản)</label><div class="pills" id="vatpills"><button class="pill active" data-vat="8" type="button">8%</button><button class="pill" data-vat="10" type="button">10%</button></div></div>
+    <div class="field"><label class="check"><input id="deduct" type="checkbox"> Được khấu trừ VAT đầu vào</label><small>Nếu chưa chắc điều kiện khấu trừ, bỏ chọn để tính thận trọng. Xác nhận thuế suất thực tế trước khi xuất báo giá.</small></div>
+   </section>
+   <section class="card">
+    <h2>02 · Chi phí vận hành</h2>
+    <div class="grid2">
+     <div class="field"><label>Vận chuyển / đơn (đ)</label><input id="ship" type="number" min="0" value="60000"></div>
+     <div class="field"><label>Đóng gói / sản phẩm (đ)</label><input id="pack" type="number" min="0" value="15000"></div>
+     <div class="field"><label>Lắp đặt / đơn (đ)</label><input id="install" type="number" min="0" value="0"></div>
+     <div class="field"><label>Chi phí khác / đơn (đ)</label><input id="other" type="number" min="0" value="0"></div>
+    </div>
+    <div class="rangehead"><label for="fee">Phí bán hàng / hoa hồng</label><strong><span id="feev">3</span>%</strong></div><input id="fee" type="range" min="0" max="25" value="3">
+    <div class="rangehead"><label for="risk">Dự phòng bảo hành, đổi trả</label><strong><span id="riskv">2</span>%</strong></div><input id="risk" type="range" min="0" max="15" value="2">
+   </section>
+   <section class="card">
+    <h2>03 · Chiến lược lợi nhuận</h2>
+    <div class="radio-list">
+     <label><input type="radio" name="channel" value="10"> Đại lý / cửa hàng · mục tiêu 10%</label>
+     <label><input type="radio" name="channel" value="15"> Khách mua số lượng · mục tiêu 15%</label>
+     <label><input type="radio" name="channel" value="20" checked> Khách lẻ · mục tiêu 20%</label>
+     <label><input type="radio" name="channel" value="custom"> Tự điều chỉnh</label>
+    </div>
+    <div class="rangehead"><label for="margin">Biên lợi nhuận mục tiêu</label><strong><span id="marginv">20</span>%</strong></div>
+    <input id="margin" type="range" min="0" max="50" value="20">
+   </section>
+   <section class="card">
+    <h2>04 · Kiểm tra giá thị trường</h2>
+    <div class="field"><label>Giá bán của đối thủ / sản phẩm (đ)</label><input id="market" type="number" min="0" placeholder="Ví dụ: 2.500.000"></div>
+    <div id="marketresult" class="sub">Nhập giá thị trường để so sánh với giá đề xuất.</div>
+   </section>
+  </main>
+  <aside>
+   <section class="card">
+    <h2>05 · Kết quả định giá</h2>
+    <div class="hero"><div class="eyebrow">GIÁ CHÀO BÁN ĐỀ XUẤT / SẢN PHẨM</div><div class="big" id="suggested">—</div><small id="taxnote">Giá gồm VAT đầu ra theo kịch bản đang chọn · làm tròn lên 1.000đ</small></div>
+    <div class="metrics">
+     <div class="metric"><small>Giá hòa vốn / SP</small><strong id="breakeven">—</strong></div>
+     <div class="metric"><small>Giá đại lý / mục tiêu 10%</small><strong id="dealer">—</strong></div>
+     <div class="metric"><small>Lợi nhuận / SP</small><strong id="profit">—</strong></div>
+     <div class="metric"><small>Biên lợi nhuận thực tế</small><strong id="actualmargin">—</strong></div>
+     <div class="metric"><small>Tổng thu đơn hàng</small><strong id="totalrevenue">—</strong></div>
+     <div class="metric"><small>Tổng lợi nhuận đơn hàng</small><strong id="totalprofit">—</strong></div>
+    </div>
+    <div id="status" class="notice">Điều chỉnh thông số để xem kết quả.</div>
+   </section>
+   <section class="card">
+    <h2>06 · Phân bổ tiền bán hàng / SP</h2>
+    <div class="bar" id="bar"><span></span><span></span><span></span><span></span></div>
+    <div class="legend"><div><i class="dot" style="background:#64748b"></i>Giá vốn & vận hành</div><div><i class="dot" style="background:#d5a04b"></i>Phí bán hàng & dự phòng</div><div><i class="dot" style="background:#a1bbc8"></i>VAT đầu ra</div><div><i class="dot" style="background:#16856b"></i>Lợi nhuận</div></div>
+    <table class="table" id="breakdown"></table>
+   </section>
+   <section class="card">
+    <h2>07 · So sánh các mức lợi nhuận</h2>
+    <table class="compare"><thead><tr><th>Mục tiêu</th><th>Giá bán / SP</th><th>Lãi / SP</th></tr></thead><tbody id="comparison"></tbody></table>
+    <div class="actions"><button id="copyquote" type="button">Sao chép báo giá khách hàng</button><button class="secondary" id="copyinternal" type="button">Sao chép nội bộ</button></div>
+    <div class="footer">Giá và lợi nhuận là ước tính theo các dữ liệu/giả định đang nhập. Lợi nhuận chưa trừ thuế thu nhập và các khoản chưa khai báo.</div>
+   </section>
+  </aside>
+ </div>
+ <p class="footer">LETA Pricing Manager · Dữ liệu NET được nhập theo danh sách sản phẩm đã cung cấp. Mọi phép tính chạy ngay trên thiết bị; không cần tài khoản hoặc kết nối máy chủ.</p>
+</div>
+<script>
+const products = [
+["APL-UFO-150W","Đèn LED pha xưởng UFO 150W",1491000,60000,15000,150000],
+["APL-SL-150W","Đèn đường 150W",1428000,60000,15000,150000],
+["APL-BT8-40W","Đèn LED bán nguyệt 40W",183960,15000,5000,50000],
+["APL-BK-50W","Đèn LED pha 50W",399420,30000,10000,80000],
+["APL-BSA-50W","Đèn LED bulb trụ nhôm 50W",160860,15000,5000,50000],
+["APL-DOB-R9W","LED âm trần tròn 90W DOB",50400,15000,5000,50000],
+["APL-FLR-50W","Đèn LED pha sạc 50W",596400,30000,10000,80000],
+["APL-FLR-100W","Đèn LED pha sạc 100W",861000,30000,10000,80000],
+["APL-FLRS-50W","Đèn LED pha sạc Solar 50W",720000,30000,10000,80000],
+["APL-FLRS-100W","Đèn LED pha sạc Solar 100W",1008000,30000,10000,80000],
+["APL-SV-903","Đèn cắm đất hình nón",693000,30000,10000,80000],
+["APL-SV-304","Đèn cắm đất chiếu sáng lối đi",579600,30000,10000,80000],
+["APL-VT-659","Đèn vách trang trí E27",462000,30000,10000,80000],
+["APL-VT-318","Đèn vách trang trí E27",462000,30000,10000,80000],
+["LK-CT03","Lavabo chân treo trắng",861840,100000,30000,200000],
+["LK-227","Lavabo chân treo",1551480,100000,30000,200000],
+["LK-004","Lavabo treo tường trắng",514500,100000,30000,200000],
+["LK-L51-60","Tủ lavabo gương LED cảm biến",2104200,180000,50000,350000],
+["LK-C504-2N","Bồn cầu 2 khối trắng",1386000,150000,40000,300000],
+["LK-F208","Vòi lavabo lạnh nút nhấn",331800,15000,5000,50000],
+["LK-FZ19","Vòi lavabo lạnh",88200,15000,5000,50000],
+["LK-HS-113","Sen cây nóng lạnh bát vuông",1596000,40000,15000,150000],
+["LK-HS-102","Sen cây nóng lạnh bát tròn",1575000,40000,15000,150000],
+["LK-502","Bộ củ sen nóng lạnh",860160,40000,15000,150000],
+["LK-503","Bộ củ sen nóng lạnh",1197420,40000,15000,150000],
+["S709","Củ sen lạnh",159600,15000,5000,50000],
+["LK-TH-TS11","Tay sen tròn điều chỉnh",110460,15000,5000,50000],
+["LK-6780BO","Tay sen tròn tăng áp hạt",95760,15000,5000,50000],
+["LK-TS14","Tay sen tròn tăng áp hạt lọc",102900,15000,5000,50000],
+["LK-VX020","Vòi xịt vệ sinh nhựa trắng",129360,15000,5000,50000],
+["LK-TH2501","Vòi chén lạnh inox mờ",189000,15000,5000,50000],
+["LK-2202","Vòi chén lạnh inox bóng",220080,15000,5000,50000],
+["LK-CN60-304","Dây cấp nước inox 60cm",39900,10000,3000,30000],
+["LK-CN40-304","Dây cấp nước inox 40cm",22680,10000,3000,30000],
+["LK-TC909","Van T cầu",57120,10000,3000,30000]
+];
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString("vi-VN")+" đ", num=id=>Math.max(0,Number($(id).value)||0);
+let vat=8, current=products[0];
+products.forEach(p=>{let o=document.createElement("option");o.value=p[0];o.textContent=p[0]+" · "+p[1];$("sku").appendChild(o)});
+function setProduct(){current=products.find(p=>p[0]===$("sku").value)||products[0];$("net").value=current[2];$("ship").value=current[3];$("pack").value=current[4];$("install").value=0;$("netfmt").textContent=fmt(current[2]);calc()}
+function roundUp(n){return Math.ceil(n/1000)*1000}
+function calculatePrice(cost,margin,fee,risk,vatRate){let denom=1-fee-risk-margin/100;if(denom<=0)return Infinity;return roundUp(cost/denom*(1+vatRate))}
+function calc(){
+ const qty=Math.max(1,Math.floor(num("qty"))),net=num("net"),tax=vat/100,fee=num("fee")/100,risk=num("risk")/100;
+ $("feev").textContent=$("fee").value;$("riskv").textContent=$("risk").value;$("marginv").textContent=$("margin").value;$("netfmt").textContent=fmt(net);
+ const deductible=$("deduct").checked, vatIn=deductible?0:net*tax;
+ const goods=net+vatIn,ship=num("ship")/qty,pack=num("pack"),install=num("install")/qty,other=num("other")/qty;
+ const cost=goods+ship+pack+install+other;
+ const outVat=tax,margin= num("margin");
+ const price=calculatePrice(cost,margin,fee,risk,outVat),revenue=price/(1+outVat);
+ const profit=revenue*(1-fee-risk)-cost,actual=revenue?profit/revenue*100:0;
+ const breakeven=calculatePrice(cost,0,fee,risk,outVat),dealer=calculatePrice(cost,10,fee,risk,outVat);
+ $("suggested").textContent=Number.isFinite(price)?fmt(price):"Không hợp lệ";
+ $("breakeven").textContent=fmt(breakeven);$("dealer").textContent=fmt(dealer);
+ $("profit").textContent=fmt(profit);$("actualmargin").textContent=actual.toFixed(2)+"%";
+ $("totalrevenue").textContent=fmt(price*qty);$("totalprofit").textContent=fmt(profit*qty);
+ $("status").textContent=profit<0?"Giá bán đang thấp hơn tổng chi phí. Cần tăng giá hoặc giảm chi phí.":actual<10?"Biên lợi nhuận thấp hơn mốc tham chiếu 10%.":"Giá bán đạt biên lợi nhuận tham chiếu tối thiểu 10%.";
+ $("status").className="notice "+(profit<0?"bad":actual<10?"":"good");
+ const salesFee=revenue*fee,reserve=revenue*risk,outputVat=price-revenue,operating=ship+pack+install+other;
+ const rows=[["Giá nhập NET",net],["VAT đầu vào tính vào giá vốn",vatIn],["Vận chuyển phân bổ / SP",ship],["Đóng gói / SP",pack],["Lắp đặt phân bổ / SP",install],["Chi phí khác phân bổ / SP",other],["Phí bán hàng",salesFee],["Dự phòng bảo hành, đổi trả",reserve],["Tổng chi phí trước VAT đầu ra",cost+salesFee+reserve],["VAT đầu ra trong giá bán",outputVat],["Lợi nhuận trước thuế thu nhập",profit],["Giá chào bán gồm VAT",price]];
+ $("breakdown").innerHTML=rows.map((r,i)=>`<tr class="${i>=8?'total':''}"><td>${r[0]}</td><td class="${i===10?(profit<0?'bad':'good'):''}">${fmt(r[1])}</td></tr>`).join("");
+ const vals=[cost,salesFee+reserve,outputVat,Math.max(0,profit)],sum=vals.reduce((a,b)=>a+b,0)||1,colors=["#64748b","#d5a04b","#a1bbc8","#16856b"];
+ $("bar").innerHTML=vals.map((v,i)=>`<span style="width:${Math.max(0,v)/sum*100}%;background:${colors[i]}"></span>`).join("");
+ $("comparison").innerHTML=[0,5,10,15,20,25,30,40].map(m=>{let p=calculatePrice(cost,m,fee,risk,outVat),l=p/(1+outVat)*(1-fee-risk)-cost;return `<tr><td>${m===0?"Hòa vốn":m+"%"}</td><td>${fmt(p)}</td><td>${fmt(l)}</td></tr>`}).join("");
+ let market=num("market");$("marketresult").textContent=market?`Giá đề xuất ${price>market?"cao hơn":"thấp hơn"} giá đối thủ ${Math.abs((price/market-1)*100).toFixed(1)}%. Lợi nhuận nếu bán bằng giá đối thủ: ${fmt(market/(1+outVat)*(1-fee-risk)-cost)} / SP.`:"Nhập giá thị trường để so sánh với giá đề xuất.";
+ $("copyquote").dataset.text=`BÁO GIÁ SẢN PHẨM LETA\nMã: ${current[0]} - ${current[1]}\nSố lượng: ${qty}\nĐơn giá gồm VAT ${vat}%: ${fmt(price)}\nTổng thanh toán: ${fmt(price*qty)}\n${install>0?"Có phân bổ chi phí lắp đặt.":"Chưa bao gồm lắp đặt."}\nĐiều kiện giao hàng theo thỏa thuận.`;
+ $("copyinternal").dataset.text=`KẾT QUẢ QUẢN TRỊ NỘI BỘ\nSKU: ${current[0]}\nSố lượng: ${qty}\nNET: ${fmt(net)}\nTổng chi phí trước phí bán hàng: ${fmt(cost)}\nGiá đề xuất gồm VAT: ${fmt(price)}\nLợi nhuận/SP: ${fmt(profit)}\nLợi nhuận đơn hàng: ${fmt(profit*qty)}\nBiên lợi nhuận: ${actual.toFixed(2)}%`;
+}
+$("sku").addEventListener("change",setProduct);
+["net","qty","ship","pack","install","other","market","deduct"].forEach(id=>$(id).addEventListener("input",calc));
+["fee","risk","margin"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="margin")document.querySelector('input[name="channel"][value="custom"]').checked=true;calc()}));
+document.querySelectorAll('input[name="channel"]').forEach(el=>el.addEventListener("change",()=>{if(el.value!=="custom")$("margin").value=el.value;calc()}));
+document.querySelectorAll("[data-vat]").forEach(b=>b.addEventListener("click",()=>{vat=Number(b.dataset.vat);document.querySelectorAll("[data-vat]").forEach(x=>x.classList.toggle("active",x===b));calc()}));
+async function copy(text){try{await navigator.clipboard.writeText(text);alert("Đã sao chép nội dung.");}catch(e){let t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();alert("Đã sao chép nội dung.");}}
+$("copyquote").addEventListener("click",()=>copy($("copyquote").dataset.text));$("copyinternal").addEventListener("click",()=>copy($("copyinternal").dataset.text));
+setProduct();
+</script>
+</body></html>
